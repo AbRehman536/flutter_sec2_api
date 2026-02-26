@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sec2_apis/provider/user_token_provider.dart';
 import 'package:flutter_sec2_apis/services/auth.dart';
+import 'package:flutter_sec2_apis/views/get_all_task.dart';
 import 'package:flutter_sec2_apis/views/register.dart';
 import 'package:provider/provider.dart';
 
@@ -50,7 +51,9 @@ class _LoginState extends State<Login> {
                       return AlertDialog(
                         content: Text("Login Successfully"),
                         actions: [
-                          TextButton(onPressed: (){}, child: Text("Okay"))
+                          TextButton(onPressed: (){
+                            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context)=> GetAllTaskView()));
+                          }, child: Text("Okay"))
                         ],
                       );
                     }, );
