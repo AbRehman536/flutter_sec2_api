@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sec2_apis/provider/user_token_provider.dart';
 import 'package:flutter_sec2_apis/views/create_task.dart';
+import 'package:flutter_sec2_apis/views/filter_task.dart';
+import 'package:flutter_sec2_apis/views/get_completed.dart';
+import 'package:flutter_sec2_apis/views/get_incompleted.dart';
+import 'package:flutter_sec2_apis/views/get_profile.dart';
+import 'package:flutter_sec2_apis/views/search_task.dart';
 import 'package:flutter_sec2_apis/views/update_task.dart';
 import 'package:provider/provider.dart';
 
@@ -23,6 +28,23 @@ class _GetAllTaskViewState extends State<GetAllTaskView> {
     return Scaffold(
       appBar: AppBar(
         title: Text("Get All Task"),
+        actions: [
+          IconButton(onPressed: (){
+            Navigator.push(context, MaterialPageRoute(builder: (context)=> GetCompletedTask()));
+          }, icon: Icon(Icons.circle)),
+          IconButton(onPressed: (){
+            Navigator.push(context, MaterialPageRoute(builder: (context)=> GetInCompletedTask()));
+          }, icon: Icon(Icons.incomplete_circle)),
+          IconButton(onPressed: (){
+            Navigator.push(context, MaterialPageRoute(builder: (context)=> SearchTask()));
+          }, icon: Icon(Icons.search)),
+          IconButton(onPressed: (){
+            Navigator.push(context, MaterialPageRoute(builder: (context)=> FilterTask()));
+          }, icon: Icon(Icons.filter)),
+          IconButton(onPressed: (){
+            Navigator.push(context, MaterialPageRoute(builder: (context)=> GetProfile()));
+          }, icon: Icon(Icons.person)),
+        ],
 
       ),
       floatingActionButton: FloatingActionButton(
@@ -52,37 +74,32 @@ class _GetAllTaskViewState extends State<GetAllTaskView> {
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Checkbox(
-                          value: taskListingModel.tasks![i].complete ?? false,
-                          onChanged: taskListingModel.tasks![i].complete == true
-                              ? null
-                              : (val) async {
-                            try {
-                              setState(() => isLoading = true);
-
-                              await TaskServices().markTaskAsCompleted(
+                        Checkbox(value: taskListingModel.tasks![i].complete  ?? false,
+                            onChanged: taskListingModel.tasks![i].complete == true ? null
+                        : (val)async{
+                          try{
+                            setState(() {
+                              isLoading = true;
+                            });
+                            await TaskServices().markTaskAsCompleted(
                                 token: userProvider.getToken().toString(),
-                                taskID: taskListingModel.tasks![i].id!,
-                              );
+                                taskID: taskListingModel.tasks![i].id.toString())
+                                .then((value){
+                              setState(() {
+                                isLoading = false;
+                              });
+                                  ScaffoldMessenger.of(context)
+                                      .showSnackBar(SnackBar(content: Text("Task Completed Successfully")));
+                            });
 
-                              setState(() => isLoading = false);
-
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Task has been completed successfully"),
-                                ),
-                              );
-
-                              /// 🔥 REFRESH TASK LIST
-                              setState(() {});
-                            } catch (e) {
-                              setState(() => isLoading = false);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(e.toString())),
-                              );
-                            }
-                          },
-                        ),
+                          }catch(e){
+                            setState(() {
+                              isLoading = false;
+                            });
+                            ScaffoldMessenger.of(context)
+                                .showSnackBar(SnackBar(content: Text(e.toString())));
+                          }
+                            }),
 
 
                         IconButton(

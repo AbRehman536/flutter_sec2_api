@@ -172,7 +172,7 @@ class TaskServices {
         }),
       );
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
         return true;
       } else {
         throw response.body; // show backend error
